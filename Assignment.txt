@@ -1,0 +1,123 @@
+import 'dart:io';
+
+void main() {
+  List<Map<String, dynamic>> students = [];
+
+  while (true) {
+    print("\nStudent Information :");
+    stdout.write("Name: ");
+    String name = stdin.readLineSync()!;
+
+    // Unique ID input
+    String id;
+    while (true) {
+      stdout.write("ID (unique): ");
+      id = stdin.readLineSync()!;
+
+      bool duplicate = false;
+      for (var student in students) {
+        if (student['id'] == id) {
+          duplicate = true;
+          break;
+        }
+      }
+
+      if (duplicate) {
+        print("ID exists! Enter different ID.");
+      } else {
+        break;
+      }
+    }
+
+    // Score input
+    String scoreText;
+    int score = 0;
+    while (true) {
+      stdout.write("Student Score: ");
+      scoreText = stdin.readLineSync()!;
+
+      // Check if input is numeric
+      bool isNumber = true;
+      for (int i = 0; i < scoreText.length; i++) {
+        int code = scoreText.codeUnitAt(i);
+        if (code < 48 || code > 57) {
+          isNumber = false;
+          break;
+        }
+      }
+
+      if (!isNumber) {
+        print("Please enter numbers only!");
+        continue;
+      }
+
+      // Convert manually from characters to integer
+      score = 0;
+      for (int i = 0; i < scoreText.length; i++) {
+        score = score * 10 + (scoreText.codeUnitAt(i) - 48);
+      }
+
+      if (score >= 0 && score <= 100) {
+        break;
+      } else {
+        print("Score must be between 0 and 100!");
+      }
+    }
+
+    // Auto grade logic
+    String grade = "";
+    if (score >= 80) grade = "A+";
+    else if (score >= 70) grade = "A";
+    else if (score >= 60) grade = "B";
+    else if (score >= 50) grade = "C";
+       else grade = "F";
+
+    // Add student record
+    students.add({
+      'name': name,
+      'id': id,
+      'score': score,
+      'grade': grade,
+    });
+
+    stdout.write("\nAdd another student record? (y/n): ");
+    String choice = stdin.readLineSync()!.toLowerCase();
+    if (choice != 'y') break;
+  }
+
+  // If no data entered
+  if (students.isEmpty) {
+    print("\nNo data entered.");
+  } else {
+    print(" Student Report:");
+
+
+    // Student by score (descending)
+    for (int i = 0; i < students.length - 1; i++) {
+      for (int j = i + 1; j < students.length; j++) {
+        if (students[i]['score'] < students[j]['score']) {
+          var temp = students[i];
+          students[i] = students[j];
+          students[j] = temp;
+        }
+      }
+    }
+
+    // Display sorted list
+    print("\n 1\.Sorted list of Student:");
+    // print("-" * 55);
+    for (var student in students) {
+      print(
+          "Name: ${student['name']}, ID: ${student['id']}, Score: ${student['score']}, Grade: ${student['grade']}");
+    }
+
+    // Total students
+    print("\n 2\.Total number of students: ${students.length}");
+
+    // Highest and lowest scores
+    int highest = students[0]['score'];
+    int lowest = students[students.length - 1]['score'];
+    print("\n 3\.Highest score: $highest");
+    print("\n 4\.Lowest score: $lowest");
+  }
+}
